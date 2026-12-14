@@ -1,0 +1,2 @@
+base took 195 s
+teacher took 185 s

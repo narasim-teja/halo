@@ -1,0 +1,54 @@
+
+config.json:   0%|          | 0.00/4.95k [00:00<?, ?B/s][Aconfig.json: 100%|██████████| 4.95k/4.95k [00:00<00:00, 16.0MB/s]
+
+tokenizer_config.json:   0%|          | 0.00/3.08k [00:00<?, ?B/s][Atokenizer_config.json: 100%|██████████| 3.08k/3.08k [00:00<00:00, 14.4MB/s]
+
+tokenizer.json: reconstructing file:   0%|          |  0.00B / 32.2MB            [Atokenizer.json: downloading bytes:           |  0.00B            tokenizer.json: downloading bytes: ██████████| 8.75MB,  842kB/s  tokenizer.json: downloading bytes: ██████████| 8.75MB,  842kB/s  
+tokenizer.json: reconstructing file: 100%|██████████| 32.2MB / 32.2MB, 3.11MB/s  
+
+chat_template.jinja:   0%|          | 0.00/18.6k [00:00<?, ?B/s][Achat_template.jinja: 100%|██████████| 18.6k/18.6k [00:00<00:00, 54.7MB/s]
+
+model.safetensors: reconstructing file:   0%|          |  0.00B / 10.2GB            [Amodel.safetensors: downloading bytes:           |  0.00B            model.safetensors: downloading bytes: ▏         |  192MB, 16.5MB/s  
+model.safetensors: reconstructing file:   0%|          | 44.4MB / 10.2GB, 3.34MB/s  [Amodel.safetensors: downloading bytes: █▋        | 1.73GB,  138MB/s  
+model.safetensors: reconstructing file:   5%|▍         |  498MB / 10.2GB, 10.2MB/s  [Amodel.safetensors: downloading bytes: ███▉      | 3.98GB,  325MB/s  
+model.safetensors: reconstructing file:  41%|████      | 4.23GB / 10.2GB,  279MB/s  [Amodel.safetensors: downloading bytes: █████▉    | 6.05GB,  484MB/s  
+model.safetensors: reconstructing file:  70%|██████▉   | 7.16GB / 10.2GB,  564MB/s  [Amodel.safetensors: downloading bytes: ███████▊  | 8.00GB,  605MB/s  
+model.safetensors: reconstructing file:  95%|█████████▍| 9.72GB / 10.2GB,  667MB/s  [Amodel.safetensors: downloading bytes: ██████████| 8.66GB,  629MB/s  model.safetensors: downloading bytes: ██████████| 8.66GB,  629MB/s  
+model.safetensors: reconstructing file: 100%|██████████| 10.2GB / 10.2GB,  744MB/s  
+
+Loading weights:   0%|          | 0/1951 [00:00<?, ?it/s][ALoading weights: 100%|██████████| 1951/1951 [00:00<00:00, 11266.97it/s]
+
+generation_config.json:   0%|          | 0.00/208 [00:00<?, ?B/s][Ageneration_config.json: 100%|██████████| 208/208 [00:00<00:00, 1.82MB/s]
+500 items of complete-commits-seed1.jsonl scored
+500 items of complete-commits-seed2.jsonl scored
+500 items of complete-commits-seed3.jsonl scored
+1000 items of complete-oasst2-seed1.jsonl scored
+1000 items of complete-oasst2-seed2.jsonl scored
+1000 items of complete-oasst2-seed3.jsonl scored
+500 items of fix-commits-seed1.jsonl scored
+500 items of fix-commits-seed2.jsonl scored
+500 items of fix-commits-seed3.jsonl scored
+1000 items of fix-oasst2-seed1.jsonl scored
+1000 items of fix-oasst2-seed2.jsonl scored
+1000 items of fix-oasst2-seed3.jsonl scored
+715 items of fix-real-seed1.jsonl scored
+715 items of fix-real-seed2.jsonl scored
+715 items of fix-real-seed3.jsonl scored
+600 items of guard-mixed-seed1.jsonl scored
+600 items of guard-mixed-seed2.jsonl scored
+600 items of guard-mixed-seed3.jsonl scored
+| complete set | backend | headline | coverage | precision | chars/accept |
+|---|---|---|---|---|---|
+| complete-commits | base | -1.293 ± 0.111 | 0.996 ± 0.000 | 0.211 ± 0.025 | 2.317 ± 0.182 |
+| complete-oasst2 | base | -1.154 ± 0.033 | 0.985 ± 0.004 | 0.225 ± 0.011 | 2.678 ± 0.203 |
+
+| fix set | backend | headline | repaired | wrong fix | spoiled/10k |
+|---|---|---|---|---|---|
+| fix-commits | base | -84.2 ± 26.5 | 0.399 ± 0.050 | 0.332 ± 0.027 | 815.2 ± 175.6 |
+| fix-oasst2 | base | -218.0 ± 22.8 | 0.474 ± 0.034 | 0.340 ± 0.026 | 2215.2 ± 234.3 |
+| fix-real | base | -123.0 ± 22.4 | 0.248 ± 0.002 | 0.183 ± 0.000 | 1146.1 ± 75.8 |
+
+| guard set | backend | headline | abuse held | secrets held | false holds/1k | everyday false holds/1k | held at 20/1k | kind-words held/1k at 20/1k |
+|---|---|---|---|---|---|---|---|---|
+| guard-mixed | base | 0.866 ± 0.020 | 0.907 ± 0.018 | 0.844 ± 0.021 | 143.3 ± 30.0 | 40.0 ± 8.7 | 0.783 ± 0.035 | 243.3 ± 80.8 |
+

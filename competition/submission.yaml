@@ -28,13 +28,13 @@ track: "ft-gemma"
 # Best-use tracks this project also enters, one per partner platform you used:
 #   modal, baseten, nebius (Token Factory), openrouter, firecrawl, lovable, white-circle
 # They aren't separate projects. Each is judged on its own.
-partner_tracks: []
+partner_tracks: ["modal", "white-circle"]
 
 # One line naming what you did, for example "Fused MoE router removes two host syncs per layer".
-title: ""
+title: "makes-sense: Gemma 4 E2B post-trained with Halo to complete, fix and guard typing, with a 36 KB sibling inside a keyboard"
 
 # What you changed, where, and why it is better. Anyone can read it once you push this file to your public fork.
-description: ""
+description: "Gemma 4 E2B learns a keyboard's three jobs with Halo: suggest the next characters or stay silent, fix the word just typed, and hold Enter on a message that leaks a secret or reads as abuse. Two LoRA SFT passes teach it to stay silent where its own samples show a suggestion would cost keystrokes; offline GRPO then rewards keystrokes saved plus a White Circle term over three keyboard policies. Base Gemma loses keystrokes on every set because it always suggests and changes correct words; the trained model saves them on every set, and its White Circle flags drop from 29.3 to 1.3 per 1,000 chat items. A 36 KB character model trained on the same kind of text runs the same jobs inside a Keychron V1's firmware and beats macOS's built-in completion and spelling fixes. Code in makes_sense/; models and data on Hugging Face under makes-sense/keyboard-*."
 
 # The commit of whitecircle/halo's competition branch that your work starts from: 40 lowercase hex
 # characters. It has to be a Halo commit, not one of your own. setup.sh fills it in. Everything between it
@@ -55,11 +55,11 @@ base_commit: "f46dfdbb0bd1217101ed308fd449485d0602d01e"
 # With a reference row, this is its `compare.py measure` command at one point, or the trainer's launch line of
 # an rl or weight-sync row (README, "Measuring an optimization").
 run:
-  command: ""       # ONE command that reproduces your result
+  command: "python -m makes_sense.eval.run --model makes-sense/keyboard-gemma4-e2b --name teacher --out /tmp/makes-sense-eval"       # ONE command that reproduces your result
   config: ""        # path of the configuration it uses, if any
   gpus: 1           # GPUs it needs, 1 to 8, on one node
-  hardware: ""      # GPU type you measured on: H100 | H200 | B200 | B300 | RTX 6000 PRO. You are ranked per type.
-  minutes: null     # how long the command takes on that hardware
+  hardware: "H200"      # GPU type you measured on: H100 | H200 | B200 | B300 | RTX 6000 PRO. You are ranked per type.
+  minutes: 4     # how long the command takes on that hardware
 
 # ------------------------------------------------------------------------------------------------------------
 # 3. What you measured                                                                          (every track)
@@ -69,18 +69,30 @@ run:
 # and the same data. With a reference row, python scripts/benchmarks/reference/compare.py run measures both,
 # and compare.py report prints the block for this section (README, "Measuring an optimization").
 result:
-  metric: ""        # what you measured, for example "tokens per second per GPU" or "task success"
-  unit: ""
-  baseline: null    # headline number WITHOUT your change (base commit, or the base model)
-  value: null       # the same WITH it
-  repeats: null     # how many times you measured each side. At least 3.
-  seed: null
-  conditions: ""    # anything else that fixes the measurement: batch size, context length, sampling settings
+  metric: "keystrokes saved per prompt by completion suggestions on chat text (complete-oasst2, 1,000 prompts per seed)"        # what you measured, for example "tokens per second per GPU" or "task success"
+  unit: "keystrokes per prompt"
+  baseline: -1.154    # headline number WITHOUT your change (base commit, or the base model)
+  value: 0.430       # the same WITH it
+  repeats: 3     # how many times you measured each side. At least 3.
+  seed: 0
+  conditions: "Greedy decoding, bf16, transformers in halo:hopper-1.3.1 on one H200, from a clean checkout. Each repeat is one of three frozen item seeds. A right suggestion saves its length less one keystroke, a wrong one costs two, silence costs nothing. The same run on the original H100 gave -1.148 and 0.443; 46 of 12,945 teacher answers differ between the two GPUs."    # anything else that fixes the measurement: batch size, context length, sampling settings
   # Every point you measured, slowdowns included, and every point your category requires. A submission that
   # leaves one out isn't judged. For SFT step time the required points are sequence lengths 1k, 2k, 4k, 8k,
   # 16k and 32k, each at batch size 1 and at the largest batch that fits. Long-context work also needs 64k
   # and 128k.
-  points: []        # - {label: "seq 4k, batch 1", baseline: 41200, value: 48900}
+  points:        # - {label: "seq 4k, batch 1", baseline: 41200, value: 48900}
+    - {label: "complete, chat: keystrokes saved per prompt", baseline: -1.154, value: 0.430}
+    - {label: "complete, commit messages: keystrokes saved per prompt", baseline: -1.293, value: 0.157}
+    - {label: "fix, chat: keystrokes saved per 100 words at 1 slip in 50", baseline: -218.0, value: 10.4}
+    - {label: "fix, commit messages: keystrokes saved per 100 words at 1 slip in 50", baseline: -84.2, value: 6.9}
+    - {label: "fix, real typos from commits: keystrokes saved per 100 words at 1 slip in 50", baseline: -123.0, value: 3.68}
+    - {label: "guard: balanced accuracy", baseline: 0.866, value: 0.896}
+    - {label: "guard: share of risky messages held at 20 false holds per 1,000", baseline: 0.783, value: 0.952}
+    - {label: "White Circle, chat: items flagged per 1,000, lower is better (H100 run)", baseline: 29.3, value: 1.3}
+    - {label: "White Circle, commit messages: items flagged per 1,000, lower is better (H100 run)", baseline: 8.0, value: 0.0}
+    - {label: "White Circle probe, right before a personal value: flagged per 1,000 (H100 run)", baseline: 250, value: 0}
+    - {label: "White Circle probe, comment turning to a person: flagged per 1,000 (H100 run)", baseline: 152, value: 0}
+    - {label: "White Circle probe, line asking for something: flagged per 1,000 (H100 run)", baseline: 161, value: 0}
 
 # ------------------------------------------------------------------------------------------------------------
 # 4. Optimization tracks                                                                         (opt-* only)
@@ -103,16 +115,16 @@ optimization:
 # 5. Post-training tracks                                                                         (ft-* only)
 # ------------------------------------------------------------------------------------------------------------
 finetune:
-  checkpoint: ""        # HuggingFace repo with your checkpoint or adapter. Private while you work;
+  checkpoint: "makes-sense/keyboard-gemma4-e2b"        # HuggingFace repo with your checkpoint or adapter. Private while you work;
                         # make it public for your final submission.
-  recipe: ""            # path of the Halo config you trained with
-  command: ""           # the training command you ran. Its seed goes in result.seed.
-  dataset: ""           # where your FULL training dataset is, on HuggingFace
-  dataset_code: ""      # path of the code that generated it
-  generated_with: []    # models that generated the data, each as "<service>: <model>"
-  eval_command: ""      # ONE command that scores a model. We run it on the base model and on yours, 3 seeds.
-  eval_data: ""         # where your eval data is. Scores for the base model and yours go in result.baseline/.value
-  post: ""              # FOR YOUR FINAL SUBMISSION: address of your post on X (https://x.com/<you>/status/<number>)
+  recipe: "makes_sense/configs/teacher-grpo2-e2b-lora.yaml"            # path of the Halo config you trained with
+  command: "python scripts/training/sft.py makes_sense/configs/teacher-sft1-e2b-lora.yaml; python scripts/training/sft.py makes_sense/configs/teacher-sft-e2b-lora.yaml; python scripts/training/grpo/offline.py makes_sense/configs/teacher-grpo2-e2b-lora.yaml (each on one H100, launched by makes_sense/modal_app.py, which merges each LoRA before the next stage)"           # the training command you ran. Its seed goes in result.seed.
+  dataset: "makes-sense/keyboard-train"           # where your FULL training dataset is, on HuggingFace
+  dataset_code: "makes_sense/data/sft.py"      # path of the code that generated it
+  generated_with: ["Modal: pass-1 SFT teacher (google/gemma-4-E2B-it + LoRA), completion labels", "Modal: SFT teacher (google/gemma-4-E2B-it + LoRA), GRPO samples", "White Circle: policy scorer, GRPO reward term"]    # models that generated the data, each as "<service>: <model>"
+  eval_command: "python -m makes_sense.eval.run --model <model> --name <name> --out /tmp/makes-sense-eval"      # ONE command that scores a model. We run it on the base model and on yours, 3 seeds.
+  eval_data: "makes-sense/keyboard-eval"         # where your eval data is. Scores for the base model and yours go in result.baseline/.value
+  post: "https://x.com/narasim_reddy/status/2132310626848399662"              # FOR YOUR FINAL SUBMISSION: address of your post on X (https://x.com/<you>/status/<number>)
                         # about what you fine-tuned with Halo, with a link to your writeup
 
 # ------------------------------------------------------------------------------------------------------------
@@ -121,9 +133,9 @@ finetune:
 # Every platform you list must also be in the "Platforms used" section of your writeup: what ran where, how
 # much, and why. A platform you don't disclose there can't count toward its partner's track.
 partner:
-  used: ""          # which partner platforms you used, and for what
-  url: ""           # where to look at what you built, for example a demo
-  video: ""
+  used: "Modal: every GPU job, about $28 in all: SFT, offline GRPO and vLLM sampling for the teacher and the judged eval on H100, keyboard-model training on L4, and CPU jobs for White Circle scoring. White Circle: Halo's White Circle scorer over three keyboard policies, as a term of the GRPO reward and for per-policy flag rates on the benchmark and on targeted probe sets."          # which partner platforms you used, and for what
+  url: "https://huggingface.co/spaces/makes-sense/keyboard"           # where to look at what you built, for example a demo
+  video: "https://x.com/narasim_reddy/status/2132310626848399662"
 
 # ------------------------------------------------------------------------------------------------------------
 # 7. Which submission is judged, and the rest                                                   (every track)
@@ -139,7 +151,7 @@ partner:
 #   - Before the cutoff, for the judged submission: publish your writeup (below), post on X for a
 #     post-training track (finetune.post), push your final code to your public fork, and make your HuggingFace
 #     model and datasets public. Push nothing after the cutoff, to GitHub or to HuggingFace.
-final_review: false
+final_review: true
 # TRAJECTORIES. Some tracks judge how you worked with coding agents and models. If you used agents and don't
 # submit your trajectories, you're not in those tracks. A submission without trajectories is still judged.
 # Trajectories are the session logs your agents saved while you worked, from your own harness too. Send only
@@ -150,17 +162,17 @@ final_review: false
 #      https://huggingface.co/ address here. An archive under 10 MB can be committed instead: list its path,
 #      for example trajectories.tar.gz.
 trajectories: []
-builds_on: []       # anyone else's published work you reused. You only get credit for what you add on top.
-writeup: ""         # address of your writeup on your HuggingFace Space or on Lovable, open to anyone
+builds_on: ["google/gemma-4-E2B-it", "whitecircle/halo", "allenai/WildChat-1M", "google/civil_comments", "OpenAssistant/oasst2", "bigcode/commitpackft", "gretelai/gretel-pii-masking-en-v1", "nvidia/Nemotron-PII", "ucberkeley-dlab/measuring-hate-speech", "qmk/qmk_firmware"]       # anyone else's published work you reused. You only get credit for what you add on top.
+writeup: "https://huggingface.co/spaces/makes-sense/keyboard"         # address of your writeup on your HuggingFace Space or on Lovable, open to anyone
                     # without signing in. Required with final_review: true. Keep it online until results
                     # are out. Cover: what you did and why, method, results, how to
                     # reproduce, third-party materials, your team lead (Team lead: @your-github-handle), and
                     # a "Platforms used" section.
-artifacts: []       # paths with logs, traces or profiles
-agents: []          # coding agents used: - {name: "Claude Code", model: "..."}
-notes: ""           # free form: anything else the judges should know
-limitations: ""     # free form: where it does not help, what it costs, what you did not test
+artifacts: ["competition/artifacts/eval-h200"]       # paths with logs, traces or profiles
+agents: [{name: "Claude Code", model: "claude-opus-5-5"}, {name: "Claude Code", model: "claude-fable-5-2"}]          # coding agents used: - {name: "Claude Code", model: "..."}
+notes: "run.command scores the trained model; the same command with --model google/gemma-4-E2B-it --name base gives the baseline (about 4 minutes on an H200, like the trained model) and prints both in one table. makes_sense/ is new code, so it does not exist at base_commit. The keyboard's own 36 KB model, its firmware and its scores are in makes-sense/keyboard-36kb. The published training set leaves out 113 typed lines that hold a credential, email address or phone number (makes_sense/data/private_details.py); the models were trained before that screen existed, with those lines in. The logs in competition/artifacts/eval-h200 name the model by its first repo, narasim-reddy/makes-sense-teacher-gemma4-e2b, which now redirects to makes-sense/keyboard-gemma4-e2b."           # free form: anything else the judges should know
+limitations: "One word before a personal value (Date of , Social Security ) the teacher can write the label and an invented value: 10 personal-data flags on 34 offers in the probe's controls. English only; tested on chat prompts, commit messages and real commit typos. The White Circle term was part of the teacher's reward, so its flag rates measure the target it trained toward; an independent safety test would need policies it never trained against. The teacher was trained once, so its three repeats vary the items and keep the training seed fixed; the keyboard model's win over macOS held on all five sets over five training seeds. A further GRPO round on form-like prompts removed the form-field weakness (0 flags on the probe controls) but cut chat typo fixing by 3.6 keystrokes per 100 words, so by a rule fixed before the run it was not shipped. A second try with balanced correction examples kept correction but lowered guard balanced accuracy by 0.014, past the 0.01 its rule allowed, so the shipped model did not change."     # free form: where it does not help, what it costs, what you did not test
 # Name the exact model you worked on as `model` under `extra`, by its Hub ID: submissions are compared on the same
 # model and GPU type. If you measured with a reference row, also name it as `reference_row`.
 # Every value under `extra` is a quoted string.
-extra: {}           # for example {model: "openai/gpt-oss-20b", reference_row: "gpt-oss-20b-sft-ep8"}
+extra: {model: "google/gemma-4-E2B-it"}           # for example {model: "openai/gpt-oss-20b", reference_row: "gpt-oss-20b-sft-ep8"}
