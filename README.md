@@ -1,3 +1,6 @@
+> **The keyboard project has moved to [makes-sense](https://github.com/narasim-teja/makes-sense).** This is the
+> fork of Halo it started in, no longer updated. The code as it was here is on the `work` branch.
+
 <p align="center">
     <img src="/logo.png" height="100" alt="Halo logo: a white ring on black">
     <h3 align="center">Halo</h3>
